@@ -12,6 +12,7 @@ import { runEvidenceCommand } from "./evidence.js";
 import { runEvolveCommand } from "./evolve.js";
 import { runExtensionsCommand } from "./extensions.js";
 import { runFleetCommand } from "./fleet.js";
+import { runGactCommand } from "./gact.js";
 import { runInitCommand } from "./init.js";
 import { runMemoryCommand } from "./memory.js";
 import { runModelsCommand } from "./models.js";
@@ -34,6 +35,7 @@ science. CLIO stands for Context Layer for Input/Output, named for the Greek mus
 Usage:
   clio                      start interactive repository chat
   clio acp                  serve Clio as an ACP v1 agent over stdio
+  clio gact [--port N]      serve Clio as a native GACT v0.2 server over HTTP + SSE
   clio run [flags] <task>   run one headless main-agent turn
   clio --version, -v        print the Clio Coder version
   clio --api-key <key>      override the active target API key for this run
@@ -94,6 +96,8 @@ async function main(argv: string[]): Promise<number> {
 	switch (subcommand) {
 		case "acp":
 			return runAcpCommand(subArgs, bootOptions);
+		case "gact":
+			return runGactCommand(subArgs, bootOptions);
 		case "auth":
 			return runAuthCommand(subArgs);
 		case "configure":

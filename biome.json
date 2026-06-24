@@ -35,6 +35,7 @@
 	"files": {
 		"includes": [
 			"**",
+			"!**/external",
 			"!**/.antigravitycli",
 			"!**/.claude",
 			"!**/.clio",

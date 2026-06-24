@@ -85,6 +85,7 @@ import {
 	createStdioServerTransport,
 	type StdioServerTransportOptions,
 } from "../engine/acp/transport.js";
+import { serveClioGactServer } from "../engine/gact/server.js";
 import { createLoopGuardRegistration, INTERACTIVE_LOOP_BLOCK_BUDGET } from "../engine/loop-guard.js";
 import { openSession } from "../engine/session.js";
 import type { ImageContent, Model } from "../engine/types.js";
@@ -143,6 +144,15 @@ export interface BootOptions {
 	acp?: {
 		transport?: AcpJsonRpcPeerTransport;
 		transportOptions?: StdioServerTransportOptions;
+	};
+	/**
+	 * Serve Clio as a native GACT v0.2 server over HTTP + SSE. The serve block
+	 * (sibling of the `acp` block) is wired by impl:wiring; this field is the
+	 * frozen option shape the `clio gact` command forwards.
+	 */
+	gact?: {
+		port: number;
+		host?: string;
 	};
 }
 
@@ -477,8 +487,9 @@ export async function bootOrchestrator(options: BootOptions = {}): Promise<BootR
 	timer.mark("session_start fired");
 
 	const acpMode = options.acp !== undefined;
-	const interactive = !options.headless && !acpMode && process.env.CLIO_INTERACTIVE === "1";
-	if (!interactive && !options.headless && !acpMode) {
+	const gactMode = options.gact !== undefined;
+	const interactive = !options.headless && !acpMode && !gactMode && process.env.CLIO_INTERACTIVE === "1";
+	if (!interactive && !options.headless && !acpMode && !gactMode) {
 		process.stdout.write(buildBanner());
 		if (process.env.CLIO_TIMING === "1") process.stdout.write(`${timer.report()}\n`);
 	}
@@ -502,7 +513,7 @@ export async function bootOrchestrator(options: BootOptions = {}): Promise<BootR
 		}
 	}
 
-	if (!interactive && !options.headless && !acpMode) {
+	if (!interactive && !options.headless && !acpMode && !gactMode) {
 		process.stdout.write(`${chalk.dim("  (non-interactive boot. pass CLIO_INTERACTIVE=1 to launch the TUI.)")}\n`);
 		await termination.shutdown(0);
 		return { exitCode: 0, bootTimeMs: timer.snapshot().totalMs };
@@ -830,6 +841,33 @@ export async function bootOrchestrator(options: BootOptions = {}): Promise<BootR
 		} finally {
 			unsubscribeAcpRoutingNotices();
 		}
+	}
+
+	if (options.gact) {
+		// Native GACT v0.2 server (sibling of the ACP block): drives this same
+		// chat loop + domains directly over HTTP + SSE so a GACT desktop/web
+		// client sees clio-coder's real workspace, targets/models, agent fleet,
+		// sessions, permissions, and slash commands. Routing isolation is already
+		// in place (the chat loop reads the effective settings view); unlike ACP,
+		// the GACT event stream has a first-class advisory channel, so routing and
+		// target-removed notices ride the SSE bus rather than the session ledger —
+		// the turn driver inside serveClioGactServer owns that mapping.
+		const code = await serveClioGactServer({
+			port: options.gact.port,
+			...(options.gact.host === undefined ? {} : { host: options.gact.host }),
+			chat,
+			...(session ? { session } : {}),
+			toolRegistry,
+			...(providers ? { providers } : {}),
+			...(agents ? { agents } : {}),
+			cwd: process.cwd(),
+			version: getVersionInfo().clio,
+			permissionTimeoutMs: config?.get().delegation.defaults.permissionTimeoutMs ?? 120_000,
+		});
+		chat.dispose();
+		await dispatch.drain();
+		await result.stop();
+		return { exitCode: code, bootTimeMs: timer.snapshot().totalMs };
 	}
 
 	if (options.headless) {
