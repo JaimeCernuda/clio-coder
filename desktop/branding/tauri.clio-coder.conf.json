@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Clio Coder Desktop",
+  "identifier": "ai.iowarp.cliocoder.desktop",
+  "build": {
+    "beforeBuildCommand": "pnpm --filter @clio/web exec node scripts/with-brand.mjs clio-coder build",
+    "beforeDevCommand": "pnpm --filter @clio/web exec node scripts/with-brand.mjs clio-coder dev"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Clio Coder Desktop"
+      }
+    ]
+  },
+  "bundle": {
+    "shortDescription": "Clio Coder Desktop — supervised coding agent for HPC & research software",
+    "longDescription": "Clio Coder Desktop is the GACT-based desktop shell for Clio Coder, IOWarp's terminal-first coding agent. It connects to a Clio Coder backend over the GACT v0.2 contract via the ACP bridge (desktop -> bridge -> clio acp).",
+    "externalBin": []
+  }
+}

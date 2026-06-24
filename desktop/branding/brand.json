@@ -1,0 +1,36 @@
+{
+  "name": "Clio Coder",
+  "wordmark": "Clio Coder",
+  "tagline": "The coding agent in IOWarp's CLIO ecosystem of agentic science",
+  "markGlyph": "C",
+  "logoSvg": "logo.svg",
+  "accent": "#00d4db",
+  "themeTokens": {
+    "--color-accent": "#00d4db",
+    "--color-accent-strong": "#147366",
+    "--color-surface-deep": "#241131"
+  },
+  "backendRepository": {
+    "label": "github.com/iowarp/clio-coder",
+    "url": "https://github.com/iowarp/clio-coder",
+    "detail": "Clio Coder backend (driven over ACP via the GACT⇄ACP bridge)"
+  },
+  "starterPrompts": [
+    {
+      "eyebrow": "Inspect",
+      "label": "Summarize this repository's layout and identify the main entry points and build system."
+    },
+    {
+      "eyebrow": "Review",
+      "label": "Review the current git diff for correctness bugs and obvious simplifications, with file:line references."
+    },
+    {
+      "eyebrow": "Tests",
+      "label": "Find the test suite for this project, run it, and explain any failures."
+    },
+    {
+      "eyebrow": "HPC",
+      "label": "Profile the hot path in this kernel and propose a concrete optimization with a before/after benchmark plan."
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+# Builds the Clio Coder Desktop app — the GACT Desktop (Tauri 2) shell from
+# the external/gact-tui submodule, branded as Clio Coder. Desktop app ONLY;
+# the clio-coder CLI has its own CI. The Clio Coder brand lives in
+# desktop/branding/ and is injected into the (generic) submodule at build time.
+name: desktop-build
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "clio-coder-desktop-v*"
+
+env:
+  NODE_VERSION: "20"
+  PNPM_VERSION: "9"
+  APPS_DIR: external/gact-tui/apps
+
+jobs:
+  desktop:
+    name: desktop · ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - x86_64-pc-windows-msvc
+          - aarch64-apple-darwin
+          - x86_64-apple-darwin
+          - x86_64-unknown-linux-gnu
+        include:
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            bundle-args: "--bundles msi,nsis"
+          - target: aarch64-apple-darwin
+            os: macos-14
+            bundle-args: "--bundles dmg --target aarch64-apple-darwin"
+          - target: x86_64-apple-darwin
+            os: macos-13
+            bundle-args: "--bundles dmg --target x86_64-apple-darwin"
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-22.04
+            bundle-args: "--bundles deb,appimage,rpm"
+
+    steps:
+      - name: Checkout (with gact-tui submodule)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Inject Clio Coder brand into the gact-tui submodule
+        shell: bash
+        run: |
+          set -euo pipefail
+          brand_dir="external/gact-tui/apps/branding/clio-coder"
+          mkdir -p "$brand_dir"
+          cp desktop/branding/brand.json "$brand_dir/brand.json"
+          cp desktop/branding/logo.svg  "$brand_dir/logo.svg"
+          cp desktop/branding/tauri.clio-coder.conf.json \
+             external/gact-tui/apps/desktop/src-tauri/tauri.clio-coder.conf.json
+          echo "injected clio-coder brand profile + tauri overlay"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: ${{ env.APPS_DIR }}/pnpm-lock.yaml
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache cargo + tauri target
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            external/gact-tui/apps/desktop/src-tauri/target/
+          key: ${{ matrix.os }}-cargo-${{ hashFiles('external/gact-tui/apps/desktop/src-tauri/Cargo.toml') }}
+          restore-keys: ${{ matrix.os }}-cargo-
+
+      - name: Linux deps for Tauri
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libsoup-3.0-dev \
+            librsvg2-dev \
+            libayatana-appindicator3-dev \
+            libdbus-1-dev \
+            pkg-config \
+            patchelf \
+            rpm
+
+      - name: pnpm install
+        working-directory: ${{ env.APPS_DIR }}
+        run: pnpm install --frozen-lockfile=false
+
+      - name: Build webview (Clio Coder brand)
+        working-directory: ${{ env.APPS_DIR }}
+        env:
+          GACT_BRAND: clio-coder
+        run: pnpm --filter @clio/web build
+
+      - name: Tauri release build (Clio Coder, unsigned)
+        working-directory: ${{ env.APPS_DIR }}
+        run: >
+          pnpm --filter @clio/desktop exec tauri build
+          --config src-tauri/tauri.clio-coder.conf.json
+          ${{ matrix.bundle-args }}
+
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: clio-coder-desktop-${{ matrix.target }}
+          if-no-files-found: warn
+          path: |
+            external/gact-tui/apps/desktop/src-tauri/target/release/bundle/**
+            external/gact-tui/apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/**
