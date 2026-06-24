@@ -56,7 +56,6 @@ jobs:
           brand_dir="external/gact-tui/apps/branding/clio-coder"
           mkdir -p "$brand_dir"
           cp desktop/branding/brand.json "$brand_dir/brand.json"
-          cp desktop/branding/logo.svg  "$brand_dir/logo.svg"
           cp desktop/branding/tauri.clio-coder.conf.json \
              external/gact-tui/apps/desktop/src-tauri/tauri.clio-coder.conf.json
           echo "injected clio-coder brand profile + tauri overlay"
