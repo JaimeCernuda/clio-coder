@@ -9,6 +9,7 @@ on:
   push:
     tags:
       - "clio-coder-desktop-v*"
+      - "test-release-desktop*"
 
 env:
   NODE_VERSION: "20"
@@ -104,6 +105,11 @@ jobs:
       - name: pnpm install
         working-directory: ${{ env.APPS_DIR }}
         run: pnpm install --frozen-lockfile=false
+
+      - name: Generate app icons from Clio Coder logo
+        working-directory: ${{ env.APPS_DIR }}
+        shell: bash
+        run: pnpm --filter @clio/desktop exec tauri icon "$GITHUB_WORKSPACE/desktop/branding/icon.png"
 
       - name: Build webview (Clio Coder brand)
         working-directory: ${{ env.APPS_DIR }}

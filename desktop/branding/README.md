@@ -14,8 +14,10 @@ Coder owns its own brand.
 | File | Injected to (in the submodule) | Purpose |
 | --- | --- | --- |
 | `brand.json` | `apps/branding/clio-coder/brand.json` | Web brand: name, wordmark, tagline, accent (`#00d4db`), theme tokens, starter prompts, backend repo. Consumed via `GACT_BRAND=clio-coder`. |
-| `logo.svg` | `apps/branding/clio-coder/logo.svg` | Wordmark/mark used in the webview chrome. |
+| `icon.png` | (regenerated into `apps/desktop/src-tauri/icons/`) | 1024² app-icon source, converted from clio-coder's existing logo (`assets/clio-coder-logo-1024.webp`). The workflow runs `tauri icon` on it to produce the real per-OS icon set. |
 | `tauri.clio-coder.conf.json` | `apps/desktop/src-tauri/tauri.clio-coder.conf.json` | Native overlay: `productName`, bundle id `ai.iowarp.cliocoder.desktop`, window title, installer copy. Also pins the webview to the `clio-coder` brand and sets `externalBin: []` (connect-mode, no embedded sidecar). |
+
+The app icon is clio-coder's own logo (the `assets/clio-coder-logo-*.webp` family); `icon.png` here is just the 1024² PNG that `tauri icon` needs.
 
 ## How it builds
 
@@ -42,9 +44,11 @@ The bridge needs **no changes to clio-coder** — `clio acp` is a stable interfa
 
 ## Follow-ups
 
-- **App icons.** The overlay currently inherits the base icon set. Generate Clio
-  Coder raster icons from `logo.svg` (`pnpm tauri icon <1024.png>`) into a
-  `clio-coder/icons/` dir and point `bundle.icon` at it.
+- **Web inline logo.** The GACT brand system inlines an *SVG* (`logoSvg`) for the
+  in-app wordmark; clio-coder currently ships only raster (`.webp`) logos, so the
+  webview falls back to the `markGlyph` "C". Drop an SVG into this dir and add
+  `"logoSvg": "logo.svg"` to `brand.json` when one exists. (The desktop *app icon*
+  already uses the real raster logo via `icon.png`.)
 - **Bundled mode.** Connect-mode only today. A future "bundled" variant could
   ship the `gact-acp-adapter` + a clio-coder runtime as a Tauri sidecar so the
   app works with no separately-running backend.

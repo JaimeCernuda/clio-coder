@@ -3,7 +3,6 @@
   "wordmark": "Clio Coder",
   "tagline": "The coding agent in IOWarp's CLIO ecosystem of agentic science",
   "markGlyph": "C",
-  "logoSvg": "logo.svg",
   "accent": "#00d4db",
   "themeTokens": {
     "--color-accent": "#00d4db",
