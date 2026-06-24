@@ -3,8 +3,8 @@
   "productName": "Clio Coder Desktop",
   "identifier": "ai.iowarp.cliocoder.desktop",
   "build": {
-    "beforeBuildCommand": "pnpm --filter @clio/web exec node scripts/with-brand.mjs clio-coder build",
-    "beforeDevCommand": "pnpm --filter @clio/web exec node scripts/with-brand.mjs clio-coder dev"
+    "beforeBuildCommand": "node scripts/gen-brand-backend.mjs clio-coder && pnpm --filter @clio/web exec node scripts/with-brand.mjs clio-coder build",
+    "beforeDevCommand": "node scripts/gen-brand-backend.mjs clio-coder && pnpm --filter @clio/web exec node scripts/with-brand.mjs clio-coder dev"
   },
   "app": {
     "windows": [

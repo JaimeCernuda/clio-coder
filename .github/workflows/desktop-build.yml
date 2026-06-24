@@ -60,6 +60,16 @@ jobs:
              external/gact-tui/apps/desktop/src-tauri/tauri.clio-coder.conf.json
           echo "injected clio-coder brand profile + tauri overlay"
 
+      - name: Generate brand-backend config (connect-mode)
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Overwrite the committed clio-agent default with clio-coder's
+          # connect-mode backend config BEFORE cargo compiles src-tauri, so
+          # include_str!("gen/brand-backend.json") picks up the connect config.
+          (cd external/gact-tui/apps/desktop && node scripts/gen-brand-backend.mjs clio-coder)
+          echo "generated src-tauri/gen/brand-backend.json for clio-coder (connect-mode)"
+
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:

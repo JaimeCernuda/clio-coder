@@ -3,6 +3,7 @@
   "wordmark": "Clio Coder",
   "tagline": "The coding agent in IOWarp's CLIO ecosystem of agentic science",
   "markGlyph": "C",
+  "logoSvg": "logo.svg",
   "accent": "#00d4db",
   "themeTokens": {
     "--color-accent": "#00d4db",
@@ -13,6 +14,15 @@
     "label": "github.com/iowarp/clio-coder",
     "url": "https://github.com/iowarp/clio-coder",
     "detail": "Clio Coder backend (driven over ACP via the GACT⇄ACP bridge)"
+  },
+  "backend": {
+    "mode": "connect",
+    "sidecarName": "clio-coder",
+    "attachPort": 8123,
+    "attachPortEnv": "CLIO_PORT",
+    "attachUrlEnv": "CLIO_GACT_URL",
+    "repoLabel": "github.com/iowarp/clio-coder",
+    "install": null
   },
   "starterPrompts": [
     {
